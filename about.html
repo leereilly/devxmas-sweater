@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About — Ugly Christmas Sweater</title>
+  <meta name="description" content="How Ugly Christmas Sweater turns a GitHub username and contribution graph into a deterministic ugly Christmas sweater.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <div class="corner-toggles">
+    <button class="icon-toggle" id="snow-toggle" aria-label="Toggle snowfall" title="Toggle snowfall">❄️</button>
+    <button class="icon-toggle" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle light/dark mode"><span class="icon-sun">☀️</span><span class="icon-moon">🌙</span></button>
+  </div>
+
+  <header>
+    <a href="./" class="logo-sweater" id="logo-sweater" aria-label="Ugly Christmas Sweater home"></a>
+    <h1><a href="./">Ugly Christmas <span class="accent">Sweater</span></a></h1>
+    <div class="divider"></div>
+    <nav class="header-nav">
+      <a href="./">Knit One</a>
+      <a href="https://github.com/leereilly/ugly-christmas-sweater">Source</a>
+    </nav>
+  </header>
+
+  <main class="prose">
+    <h2>What is this?</h2>
+    <p>Type a GitHub username, get an ugly Christmas sweater. The username and contribution data shape the design, the sleeves use that user's <a href="https://leereilly.net/dev-tartan">Dev Tartan</a>, and one Fair Isle band is knit from their real contributions.</p>
+    <p>It's the festive sibling of <a href="https://leereilly.net/dev-tartan">Dev Tartan</a>.</p>
+
+    <div class="demo-row" id="demo-row"></div>
+
+    <h2>How it started</h2>
+    <p>I got nerd-sniped by a chat message. A holiday spin on Dev Tartan was too good to leave in the chat.</p>
+    <figure class="origin-chat">
+      <figcaption>
+        <strong>taylormileski</strong>
+        <time datetime="2026-12-09T13:55">Dec 9, 2026 at 1:55 PM</time>
+      </figcaption>
+      <img class="origin-avatar" src="https://github.com/taylormileski.png?size=96" width="42" height="42" alt="">
+      <blockquote>
+        <p><span class="origin-mention">@leereilly</span> what if we made an ugly xmas sweater version of your generator here for this month...</p>
+      </blockquote>
+      <span class="origin-reaction" role="img" aria-label="1 love reaction"><span aria-hidden="true">&#x1F497;</span> 1</span>
+    </figure>
+
+    <h2>How it works</h2>
+
+    <h3>1. Two inputs</h3>
+    <pre><code>"octocat" → toLowerCase → SHA-256 → 32 bytes   (who you are)
+github.com/octocat.contribs → 53 weeks × 7 days    (what you did)</code></pre>
+    <p>The hash is permanent, so it controls the sweater's identity. Contributions change every day, so they control the parts that should grow with you.</p>
+
+    <h3>2. The hash picks the pattern</h3>
+    <p>Bytes <code>0–15</code> seed an <a href="https://pracrand.sourceforge.net/RNG_engines.txt">sfc32</a> PRNG. Every structural choice draws from that stream in a fixed order:</p>
+    <table>
+      <tr><th>Decision</th><th>Options</th></tr>
+      <tr><td>Yarn colours</td><td>Body, shadow, contrast, motif and sparkle shades from the chosen palette: Classic, GitHub, Microsoft (logo red, green, blue and yellow), or Extra Ugly</td></tr>
+      <tr><td>Sleeves</td><td>Matching, darker, or contrast colour; plain, cuff stripes, cuff motifs, chevrons, candy stripes, scattered motifs or wavy lines</td></tr>
+      <tr><td>Bands</td><td>Rows of <a href="https://primer.style/octicons/">Octicons</a> (single, alternating, or with a different icon in the middle), mirrored Fair Isle charts, dots, waves, zigzags</td></tr>
+      <tr><td>Centerpiece</td><td>A giant Octicon (north star, Invertocat, Copilot, Hubot, Dependabot, squirrel, gift, rocket and friends) in a ring of sparkles. Sometimes none.</td></tr>
+    </table>
+    <p>Fair Isle charts are generated, not picked from a list. Half a row of random stitches is mirrored horizontally, then the rows are mirrored vertically, which gives that classic diamond-ish knitting chart look.</p>
+
+    <h3>3. Every icon is an Octicon</h3>
+    <p>All the motifs on the sweater are <a href="https://primer.style/octicons/">GitHub Octicons</a>, the same icons you see all over GitHub. Octicons doesn't have a snowflake (yet?), so <code>north-star</code> does the job, and it's weighted to show up more often. Other regulars include <code>star-fill</code>, <code>heart-fill</code>, <code>gift</code>, <code>bell-fill</code>, <code>sparkle-fill</code>, <code>mark-github</code>, <code>copilot</code>, <code>git-commit</code>, <code>git-merge</code>, <code>rocket</code>, <code>squirrel</code> and <code>ruby</code>.</p>
+    <p>The icon paths come straight from the <code>@primer/octicons</code> package (MIT). Small motifs use the 16px set and centerpieces use the 24px set, which has more detail.</p>
+
+    <h3>4. Tartan sleeves</h3>
+    <p>Both sleeves are knit from your <a href="https://leereilly.net/dev-tartan">Dev Tartan</a>, and it's the <em>same</em> tartan you'd get there. The sett code is ported verbatim, so the same username gives the same stripes on both sites:</p>
+    <ul>
+      <li>If your username matches one of Dev Tartan's 106 clan tartans (try <code>macgregor</code> or <code>campbell</code>), you get the real clan sett.</li>
+      <li>Otherwise the hash picks 4 to 6 colours and thread counts, exactly as Dev Tartan does, and mirrors them into a symmetric sett.</li>
+      <li>The yarn maps to a Dev Tartan palette: Classic uses Traditional, GitHub uses GitHub, and Microsoft and Extra Ugly both use the Microsoft sleeve palette.</li>
+    </ul>
+    <p>The tartan is rendered as an SVG pattern (warp, then multiplied weft), so it follows the angle of each sleeve and sits under the knit texture.</p>
+
+    <h3>5. Your contributions knit the wave</h3>
+    <p>The <code>.contribs</code> JSON gives a count for every day in the last year. These are summed into 53 weeks, and each week becomes one stitched column in a Fair Isle band, growing up and down from a centre row. Quiet weeks are a single stitch, busy weeks are tall peaks. The height uses a square root so one monster week doesn't flatten everything else. It's your year of commits, knit into a pattern rather than pasted on as a graph, and the band sits mid-body or near the hem, never at the top.</p>
+
+    <h3>6. Download a knitting chart</h3>
+    <p><strong>Download Knitting Chart (SVG)</strong> creates a numbered stitch grid from the current sweater, including the contribution wave and tartan sleeves, with a colour key and row/column numbers. Blended tartan colours are mapped to their nearest yarn colour, and the chart reports how many colours appear in a row.</p>
+    <p>This is a colourwork reference, not a complete garment pattern: it does not include sizing, shaping, gauge, a separate back panel, finishing instructions or float-length control. The tartan's blended woven colours may need duplicate stitch or multiple yarns to reproduce. Contribution data changes, so download a fresh chart to update the wave.</p>
+
+    <h2>How it's made</h2>
+    <p>The whole thing was built in a single conversation with <a href="https://github.com/features/copilot/cli">GitHub Copilot CLI</a>, using <a href="https://leereilly.net/dev-tartan">Dev Tartan</a> as the blueprint and a sheet of ugly sweater illustrations as the style guide. Roughly in order:</p>
+    <ol>
+      <li><strong>Read the blueprint.</strong> Copilot studied Dev Tartan's single-page structure (username input, SHA-256, palette toggle, SVG download, share links and a gallery of recently active GitHub users) and mirrored it.</li>
+      <li><strong>Found the contribution data.</strong> <code>https://github.com/&lt;username&gt;.contribs</code> returns JSON with <code>access-control-allow-origin: *</code>, so the browser can fetch a year of contribution levels directly. No server, no token.</li>
+      <li><strong>Built the sweater engine.</strong> A fixed silhouette (body, set-in sleeves on a rotated local axis, ribbed collar, cuffs and hem) gets filled with bands laid out greedily from the hash, then clipped to the body.</li>
+      <li><strong>Iterated visually.</strong> Copilot rendered grids of sweaters for real users in a headless browser, looked at the screenshots, and tuned things like the sleeve angle, contribution wave and which icons are bold enough for a centerpiece.</li>
+      <li><strong>Swapped in Octicons.</strong> The hand-drawn snowflakes and reindeer were replaced with a small subset of Octicons generated from the official package data.</li>
+      <li><strong>Added tartan.</strong> Dev Tartan's palettes, clan setts and <code>deriveSett()</code> were extracted from its source by marker rather than retyped, then checked side by side against the live Dev Tartan page for several usernames.</li>
+      <li><strong>Verified the exports.</strong> PNG, SVG and knitting-chart SVG exports were exercised in the browser.</li>
+    </ol>
+
+    <h2>Technical bits</h2>
+    <ul>
+      <li>No build step, no dependencies. Plain HTML, CSS and JavaScript: <code>sweater.js</code> (engine), <code>octicons.js</code> (icon subset), <code>tartan.js</code> (Dev Tartan port), <code>app.js</code> (UI).</li>
+      <li>Everything is SVG, so downloads scale to any size. PNG export rasterizes at 2048 × 2048.</li>
+      <li>The knitting chart is a flat colourwork reference, not a sized, shaped sweater pattern.</li>
+      <li>The knit texture is a tiny repeating V-stitch pattern; ribbing is a stripe pattern that rotates with the cuffs.</li>
+      <li>If a contribution graph can't be fetched, the sweater is knit from the hash alone.</li>
+    </ul>
+  </main>
+
+  <footer>
+    <p><a href="./">Knit your sweater</a> &bull; <a href="https://github.com/leereilly/ugly-christmas-sweater">Source on GitHub</a> &bull; Built with <a href="https://github.com/features/copilot/cli">GitHub Copilot CLI</a></p>
+  </footer>
+
+  <script src="octicons.js"></script>
+  <script src="tartan.js"></script>
+  <script src="sweater.js"></script>
+  <script src="chrome.js"></script>
+  <script>
+    (async function () {
+      const FS = window.UglyChristmasSweater;
+      const row = document.getElementById('demo-row');
+      const demos = [['octocat', 'classic'], ['macgregor', 'classic'], ['hubot', 'github'], ['grinch', 'ugly']];
+      for (const [name, pal] of demos) {
+        const d = FS.deriveDesign(await FS.sha256(name), pal, null, name);
+        const fig = document.createElement('figure');
+        fig.innerHTML = `<a href="./?username=${name}${pal !== 'classic' ? '&palette=' + pal : ''}">${FS.renderSweaterSVG(d, { size: 180, label: 'Sweater for ' + name })}</a><figcaption>${name}</figcaption>`;
+        row.appendChild(fig);
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 — This Sweater Unraveled</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%B6%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/ugly-christmas-sweater/styles.css">
+</head>
+<body>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <div class="corner-toggles">
+    <button class="icon-toggle" id="snow-toggle" aria-label="Toggle snowfall">❄️</button>
+    <button class="icon-toggle" id="theme-toggle" aria-label="Toggle dark mode"><span class="icon-sun">☀️</span><span class="icon-moon">🌙</span></button>
+  </div>
+  <header>
+    <a href="/ugly-christmas-sweater/" class="logo-sweater" id="logo-sweater" aria-label="Ugly Christmas Sweater home"></a>
+    <h1>4<span class="accent">0</span>4</h1>
+    <div class="divider"></div>
+    <p class="subtitle">This page unraveled. Someone pulled a loose thread.</p>
+  </header>
+  <main class="prose center">
+    <p>But hey, while you're here, try <code>/ugly-christmas-sweater/#yourusername</code>.</p>
+    <p><a class="btn btn-red" style="display:inline-block;text-decoration:none" href="/ugly-christmas-sweater/">Knit a new one</a></p>
+  </main>
+  <footer><p>Error 404: sweater not found. Have you tried turning it inside out and back again?</p></footer>
+  <script src="/ugly-christmas-sweater/octicons.js"></script>
+  <script src="/ugly-christmas-sweater/tartan.js"></script>
+  <script src="/ugly-christmas-sweater/sweater.js"></script>
+  <script src="/ugly-christmas-sweater/chrome.js"></script>
+  <script>
+    // Deep links like /ugly-christmas-sweater/octocat redirect to the generator.
+    (function () {
+      const m = location.pathname.match(/^\/ugly-christmas-sweater\/@?([a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38})\/?$/i);
+      if (m) location.replace('/ugly-christmas-sweater/?username=' + encodeURIComponent(m[1]));
+    })();
+  </script>
+</body>
+</html>
