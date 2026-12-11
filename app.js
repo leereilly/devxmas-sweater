@@ -2,71 +2,144 @@
   'use strict';
   const FS = window.UglyChristmasSweater;
   const $ = id => document.getElementById(id);
-  const SITE = 'https://leereilly.net/ugly-christmas-sweater';
+  const SITE = 'https://leereilly.net/ugly-christmas-sweater/';
   const DEFAULT_TITLE = document.title;
+  const SAMPLE = 'github';
+  const DEMO = 'macgregor';
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   let currentPalette = 'classic';
-  let current = null; // { username, hashBytes, contribs, design, svg }
+  let current = null;
+  let sampleHash;
+  let pendingKnit = 0;
+  let copiedTimer;
+  let previewPNG;
+  let previewImageUrl;
+  let previewFilename;
+  let previewVersion = 0;
   const contribCache = new Map();
+  const contribIssues = new Map();
+  const notFoundCopy = 'We dropped a stitch. Double-check the GitHub username.';
+  const rateLimitCopy = 'The knitting machine needs a minute. Try again shortly.';
 
-  const cleanName = v => (v || '').trim().replace(/^@/, '').replace(/^https?:\/\/github\.com\//i, '').replace(/\/.*$/, '');
+  const cleanName = v => (v || '').trim().replace(/^@/, '').replace(/^https?:\/\/github\.com\//i, '').replace(/\/.*$/, '').toLowerCase();
   const validName = v => /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i.test(v);
+
+  function setAvatar(image, username) {
+    const src = validName(username) ? `https://github.com/${encodeURIComponent(username)}.png?size=80` : 'favicon.svg';
+    if (image.getAttribute('src') === src) return;
+    image.onerror = () => {
+      image.onerror = null;
+      image.src = 'favicon.svg';
+    };
+    image.src = src;
+  }
 
   async function getContribs(username) {
     const key = username.toLowerCase();
-    if (!contribCache.has(key)) contribCache.set(key, validName(username) ? FS.fetchContribs(username) : Promise.resolve(null));
-    return contribCache.get(key);
+    if (!contribCache.has(key)) {
+      contribCache.set(key, validName(username) ? FS.fetchContribs(username, async status => {
+        if (status === 403 || status === 429) contribIssues.set(key, 'rate-limit');
+        if (status !== 404) return;
+        // A missing contribution graph can also belong to an existing organization.
+        const profile = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}`, { signal: AbortSignal.timeout?.(5000) });
+        if (profile.status === 404) contribIssues.set(key, 'not-found');
+        else if (profile.status === 403 || profile.status === 429) contribIssues.set(key, 'rate-limit');
+      }) : Promise.resolve(null));
+    }
+    const contribs = await contribCache.get(key);
+    if (contribIssues.get(key) === 'rate-limit') {
+      contribCache.delete(key);
+      contribIssues.delete(key);
+      return { contribs, issue: 'rate-limit' };
+    }
+    return { contribs, issue: contribIssues.get(key) };
   }
 
-  async function knit(username, { animate = true, scroll = true } = {}) {
-    const btn = $('generate-btn');
-    btn.innerHTML = '<span class="btn-spinner"></span>Knitting…';
-    btn.disabled = true;
-
-    const [hashBytes, contribs] = await Promise.all([FS.sha256(username.toLowerCase()), getContribs(username)]);
-    const design = FS.deriveDesign(hashBytes, currentPalette, contribs, username);
-    const label = `ugly Christmas sweater for ${username}`;
-    const display = $('sweater-display');
-    display.innerHTML = FS.renderSweaterSVG(design, { size: 560, animate, label, idPrefix: 'main' });
-    if (animate) FS.animateKnit(display);
-    current = { username, hashBytes, contribs, design };
-
-    $('result').hidden = false;
-    $('gallery-section').hidden = true;
-    $('display-name').textContent = username;
-    const avatar = $('user-avatar');
-    if (contribs) {
-      avatar.src = `https://github.com/${encodeURIComponent(username)}.png?size=60`;
-      avatar.alt = `${username}'s GitHub avatar`;
-      avatar.hidden = false;
-      avatar.onerror = () => { avatar.hidden = true; };
-    } else {
-      avatar.hidden = true;
-    }
-
-    const note = $('contrib-note');
-    if (!contribs) {
-      note.textContent = 'No public contribution graph found, so this one was knit from SHA-256 alone.';
-    } else if (contribs.total === 0) {
-      note.textContent = 'Zero contributions this year. Santa noticed. 🪨';
-    } else {
-      note.textContent = `Knit from ${contribs.total.toLocaleString()} contributions (${contribs.from} → ${contribs.to})`;
-    }
-
-    renderSpecs(design);
-    updateShareLinks(username);
-    window.setLogoSweater(username.toLowerCase(), currentPalette, contribs);
-    document.title = `${username}'s Ugly Christmas Sweater`;
-
+  function updateUrl(username) {
     const url = new URL(window.location);
-    url.searchParams.set('username', username);
+    if (username) url.searchParams.set('username', username); else url.searchParams.delete('username');
     if (currentPalette !== 'classic') url.searchParams.set('palette', currentPalette); else url.searchParams.delete('palette');
     url.hash = '';
     window.history.replaceState({}, '', url);
+  }
 
-    btn.textContent = 'Knit Sweater';
-    btn.disabled = false;
-    if (scroll) display.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  function setBusy(value) {
+    $('generate-btn').disabled = value;
+    $('generate-text').textContent = value ? 'Knitting…' : 'Knit my sweater';
+    $('knit-progress').hidden = !value;
+    $('preview').setAttribute('aria-busy', String(value));
+  }
+
+  function showError(message = '') {
+    const error = $('input-error');
+    error.textContent = message;
+    error.hidden = !message;
+    $('username').setAttribute('aria-invalid', String(!!message));
+  }
+
+  function renderPreview(animate = false) {
+    const username = current ? current.username : SAMPLE;
+    const hashBytes = current ? current.hashBytes : sampleHash;
+    if (!hashBytes) return;
+    const contribs = current?.contribs;
+    const design = FS.deriveDesign(hashBytes, currentPalette, contribs, username);
+    const display = $('sweater-display');
+    display.innerHTML = FS.renderSweaterSVG(design, { size: 640, animate, label: `Ugly Christmas sweater for ${username}`, idPrefix: 'main' });
+    document.dispatchEvent(new CustomEvent('sweater-rendered', { detail: { design } }));
+    preparePreviewPNG(design, username);
+    if (animate) FS.animateKnit(display, 720);
+    $('display-name').textContent = `@${username}`;
+    $('preview-mode').textContent = current ? 'Custom knit' : 'Sample knit';
+    $('preview-kicker').textContent = current ? 'MADE TO ORDER' : 'FROM THE LOOKBOOK';
+    $('contrib-note').textContent = !current ? `A sample in ${FS.PALETTES[currentPalette].name} yarn`
+      : !contribs ? 'Knit from the username alone. No public contribution data found.'
+      : contribs.total === 0 ? 'A restrained knit. We’re calling it Scandinavian.'
+      : `Knit from ${contribs.total.toLocaleString()} contributions`;
+
+    const avatar = $('user-avatar');
+    setAvatar(avatar, username);
+    avatar.hidden = false;
+
+    $('result').hidden = !current;
+    if (current) {
+      current.design = design;
+      renderSpecs(design);
+      updateShareLinks(username);
+    }
+  }
+
+  async function knit(username, { scroll = true } = {}) {
+    username = cleanName(username);
+    $('username').value = username;
+    const request = ++pendingKnit;
+    showError();
+    $('knit-status').textContent = 'Counting contributions. Untangling yarn.';
+    setBusy(true);
+    try {
+      const [hashBytes, { contribs, issue }] = await Promise.all([FS.sha256(username.toLowerCase()), getContribs(username)]);
+      if (request !== pendingKnit) return;
+      current = { username, hashBytes, contribs };
+      renderPreview(true);
+      document.title = `${username}'s Ugly Christmas Sweater - Developer Edition`;
+      $('chart-status').textContent = '';
+      $('knit-status').textContent = `Sweater for ${username} is ready. ${$('contrib-note').textContent}`;
+      if (issue === 'not-found') showError(notFoundCopy);
+      else if (issue === 'rate-limit') showError(rateLimitCopy);
+      updateUrl(username);
+      const preview = $('preview');
+      const bounds = preview.getBoundingClientRect();
+      if (scroll && (bounds.top < 0 || bounds.top + Math.min(bounds.height / 2, 220) > window.innerHeight)) {
+        preview.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'start' });
+      }
+    } catch (error) {
+      if (request !== pendingKnit) return;
+      console.error('Could not knit sweater:', error);
+      $('knit-status').textContent = '';
+      showError('Could not knit a sweater. Reload the page and try again.');
+    } finally {
+      if (request === pendingKnit) setBusy(false);
+    }
   }
 
   function renderSpecs(d) {
@@ -90,8 +163,8 @@
     ];
     if (d.contribs) {
       rows.push(['Contributions', d.contribs.total.toLocaleString()]);
-      rows.push(['Longest streak', `${d.contribs.longestStreak} days`]);
-      rows.push(['Best day', `${d.contribs.bestDay} contributions`]);
+      rows.push(['Longest streak', `${d.contribs.longestStreak} ${d.contribs.longestStreak === 1 ? 'day' : 'days'} straight. We had to open another bag of yarn.`]);
+      rows.push(['Best day', `${d.contribs.bestDay} ${d.contribs.bestDay === 1 ? 'contribution' : 'contributions'} in one day. We reinforced that week.`]);
     }
     $('spec-list').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
   }
@@ -109,13 +182,18 @@
     $('share-bluesky').href = `https://bsky.app/intent/compose?text=${t}`;
     $('share-linkedin').href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
     $('share-threads').href = `https://threads.net/intent/post?text=${t}`;
-    $('share-copy').onclick = e => {
-      e.preventDefault();
-      navigator.clipboard.writeText(url).then(() => {
-        const el = $('share-copy');
-        el.textContent = '✅ Copied!';
-        setTimeout(() => { el.textContent = '📋 Copy Link'; }, 2000);
-      });
+    clearTimeout(copiedTimer);
+    $('copy-text').textContent = 'Copy link';
+    $('share-copy').onclick = async () => {
+      const el = $('copy-text');
+      clearTimeout(copiedTimer);
+      try {
+        await navigator.clipboard.writeText(url);
+        el.textContent = 'Link copied. The group chat deserves this.';
+      } catch {
+        el.textContent = 'Copy from the address bar';
+      }
+      copiedTimer = setTimeout(() => { el.textContent = 'Copy link'; }, 2500);
     };
   }
 
@@ -140,29 +218,77 @@
     downloadBlob(new Blob([exportSVG()], { type: 'image/svg+xml' }), `${fileBase()}.svg`);
   });
 
-  $('download-png').addEventListener('click', () => {
-    if (!current) return;
-    const img = new Image();
-    const url = URL.createObjectURL(new Blob([exportSVG()], { type: 'image/svg+xml' }));
-    img.onload = () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = canvas.height = 2048;
-      canvas.getContext('2d').drawImage(img, 0, 0, 2048, 2048);
-      URL.revokeObjectURL(url);
-      canvas.toBlob(b => downloadBlob(b, `${fileBase()}.png`), 'image/png');
-    };
-    img.src = url;
-  });
+  function createPNG(svg) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = canvas.height = 2048;
+          canvas.getContext('2d').drawImage(img, 0, 0, 2048, 2048);
+          canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('PNG encoding failed')), 'image/png');
+        } catch (error) {
+          reject(error);
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error('Could not render sweater image'));
+      };
+      img.src = url;
+    });
+  }
+
+  async function preparePreviewPNG(design, username) {
+    const version = ++previewVersion;
+    previewPNG = null;
+    $('preview-download').disabled = $('download-png').disabled = true;
+    if (previewImageUrl) URL.revokeObjectURL(previewImageUrl);
+    previewImageUrl = null;
+    const image = new Image();
+    image.className = 'sweater-save-image';
+    image.alt = '';
+    image.setAttribute('aria-hidden', 'true');
+    image.title = 'Right-click to save your sweater as an image';
+    image.hidden = true;
+    image.onload = () => { image.hidden = false; };
+    $('sweater-display').append(image);
+    try {
+      const svg = FS.renderSweaterSVG(design, { size: 1200, idPrefix: 'dl', label: `ugly Christmas sweater for ${username}` });
+      const blob = await createPNG(svg);
+      if (version !== previewVersion) return;
+      previewPNG = blob;
+      previewFilename = `${username.toLowerCase()}-ugly-christmas-sweater.png`;
+      image.src = previewImageUrl = URL.createObjectURL(blob);
+      $('preview-download').disabled = $('download-png').disabled = false;
+    } catch (error) {
+      if (version !== previewVersion) return;
+      console.error('Could not create sweater PNG:', error);
+      $('scene-status').textContent = 'Could not create a PNG. Try the sweater SVG instead.';
+    }
+  }
+
+  function downloadPNG() {
+    if (!previewPNG) return;
+    downloadBlob(previewPNG, previewFilename);
+    document.dispatchEvent(new CustomEvent('sweater-photo', { detail: { blob: previewPNG } }));
+  }
+  $('preview-download').addEventListener('click', downloadPNG);
+  $('download-png').addEventListener('click', downloadPNG);
 
   $('download-chart').addEventListener('click', async () => {
     if (!current) return;
     const btn = $('download-chart');
     const status = $('chart-status');
+    const filename = `${fileBase()}-knitting-chart.svg`;
     btn.disabled = true;
     status.textContent = 'Charting stitches…';
     try {
       const svg = await createKnittingChart(current.design, current.username);
-      downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), `${fileBase()}-knitting-chart.svg`);
+      downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), filename);
       status.textContent = 'Chart downloaded. See the included colourwork notes before knitting.';
     } catch (error) {
       console.error('Could not create knitting chart:', error);
@@ -172,10 +298,28 @@
     }
   });
 
+  function yarnPalette(design) {
+    const yarns = [
+      ['Body', design.colors.body],
+      ['Body shadow', design.colors.bodyDark],
+      ['Contrast', design.colors.second],
+      ['Contrast shadow', design.colors.secondDark],
+      ['Motifs', design.colors.light],
+      ['Accent', design.colors.extra],
+      ['Ribbing', design.colors.rib],
+      ['Collar', design.colors.collar],
+      ...(!design.tartan ? [['Sleeves', design.colors.sleeve]] : []),
+      ...(design.hero === 'circle-slash' ? [['Centerpiece', '#1f1f1f']] : []),
+      ...(design.tartan ? design.tartan.sett.map(st => [st.color.name, st.color.hex]) : []),
+    ];
+    const seen = new Set();
+    return yarns.filter(([, hex]) => !seen.has(hex.toLowerCase()) && seen.add(hex.toLowerCase()));
+  }
+
   async function createKnittingChart(design, username) {
     const columns = 64, rows = 84, cell = 12;
     const image = new Image();
-    const sweaterSvg = FS.renderSweaterSVG(design, { size: 1200, idPrefix: 'chart', label: `ugly Christmas sweater for ${username}` });
+    const sweaterSvg = FS.renderSweaterSVG(design, { size: 1200, flat: true, idPrefix: 'chart', label: `ugly Christmas sweater for ${username}` });
     const source = URL.createObjectURL(new Blob([sweaterSvg], { type: 'image/svg+xml' }));
     try {
       await new Promise((resolve, reject) => {
@@ -194,20 +338,7 @@
     context.drawImage(image, 0, 0, columns, rows);
     const pixels = context.getImageData(0, 0, columns, rows).data;
 
-    const yarns = [
-      ['Body', design.colors.body],
-      ['Body shadow', design.colors.bodyDark],
-      ['Contrast', design.colors.second],
-      ['Contrast shadow', design.colors.secondDark],
-      ['Motifs', design.colors.light],
-      ['Accent', design.colors.extra],
-      ['Ribbing', design.colors.rib],
-      ...(design.tartan ? design.tartan.sett.map(st => [st.color.name, st.color.hex]) : []),
-    ];
-    const palette = [];
-    for (const [name, hex] of yarns) {
-      if (!palette.some(yarn => yarn.hex.toLowerCase() === hex.toLowerCase())) palette.push({ name, hex });
-    }
+    const palette = yarnPalette(design).map(([name, hex]) => ({ name, hex }));
     const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
     const paletteRgb = palette.map(yarn => rgb(yarn.hex));
     const stitches = Array.from({ length: rows }, () => Array(columns).fill(-1));
@@ -292,128 +423,143 @@
   $('sweater-form').addEventListener('submit', e => {
     e.preventDefault();
     const name = cleanName($('username').value);
-    if (!name) { $('input-error').style.display = 'block'; return; }
+    if (!name) {
+      showError('Enter a GitHub username to start knitting.');
+      $('username').focus();
+      return;
+    }
+    if (!validName(name)) {
+      showError(notFoundCopy);
+      $('username').focus();
+      return;
+    }
     $('username').value = name;
     knit(name);
   });
-  $('username').addEventListener('input', () => { $('input-error').style.display = 'none'; });
+  $('username').addEventListener('input', () => showError());
 
   document.querySelectorAll('input[name="palette"]').forEach(radio => {
     radio.addEventListener('change', e => {
       currentPalette = e.target.value;
-      if (current) knit(current.username, { scroll: false });
-      else {
-        const url = new URL(window.location);
-        if (currentPalette !== 'classic') url.searchParams.set('palette', currentPalette); else url.searchParams.delete('palette');
-        window.history.replaceState({}, '', url);
-        reloadGalleryColors();
+      renderPreview();
+      updateUrl(current?.username);
+      $('try-sample').href = galleryUrl(DEMO);
+      for (const card of galleryCards) {
+        card.link.href = galleryUrl(card.login);
+        paintCard(card);
       }
     });
   });
 
-  function resetToHome(e) {
-    if (e) e.preventDefault();
+  function selectUser(event, username) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    $('username').value = username;
+    $('username').focus({ preventScroll: true });
+    knit(username);
+  }
+
+  $('try-sample').addEventListener('click', e => selectUser(e, DEMO));
+  $('logo-link').addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    pendingKnit++;
+    setBusy(false);
     current = null;
-    $('result').hidden = true;
-    $('gallery-section').hidden = false;
     $('username').value = '';
-    const url = new URL(window.location);
-    url.searchParams.delete('username');
-    url.hash = '';
-    window.history.replaceState({}, '', url);
+    $('knit-status').textContent = '';
+    showError();
     document.title = DEFAULT_TITLE;
-    window.setLogoSweater('random-' + Math.random().toString(36).slice(2), currentPalette);
-    loadGallery();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-  $('logo-link').addEventListener('click', resetToHome);
-  $('logo-sweater').addEventListener('click', resetToHome);
+    updateUrl();
+    renderPreview();
+    window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+  });
 
-  // ── Gallery ────────────────────────────────────────────────
-  let galleryUsers = [];
-
-  async function renderGalleryCard(u, card) {
-    const [hashBytes, contribs] = await Promise.all([FS.sha256(u.login.toLowerCase()), getContribs(u.login)]);
-    const design = FS.deriveDesign(hashBytes, currentPalette, contribs, u.login);
-    card.querySelector('.card-svg').innerHTML = FS.renderSweaterSVG(design, { size: 200, label: `Sweater for ${u.login}` });
+  const galleryCards = [];
+  function galleryUrl(login) {
+    const query = new URLSearchParams({ username: login });
+    if (currentPalette !== 'classic') query.set('palette', currentPalette);
+    return `?${query}`;
   }
 
-  function reloadGalleryColors() {
-    document.querySelectorAll('.gallery-card').forEach((card, i) => {
-      if (galleryUsers[i]) renderGalleryCard(galleryUsers[i], card);
-    });
+  function paintCard({ login, hash, contribs, tile }) {
+    const design = FS.deriveDesign(hash, currentPalette, contribs, login);
+    tile.innerHTML = FS.renderSweaterSVG(design, { size: 240, label: `Sweater for ${login}` });
   }
 
-  let galleryLoaded = false;
+  async function addGalleryCards(logins) {
+    const cards = await Promise.all(logins.map(async login => {
+      login = cleanName(login);
+      const link = document.createElement('a');
+      link.className = 'gallery-card';
+      link.href = galleryUrl(login);
+      link.innerHTML = '<div class="card-svg" aria-hidden="true"></div><div class="card-info"><span class="card-person"><img class="avatar card-avatar" alt="" width="26" height="26" loading="lazy"><span></span></span><svg class="icon" aria-hidden="true"><use href="icons.svg#out"/></svg></div>';
+      link.querySelector('.card-person > span').textContent = `@${login}`;
+      setAvatar(link.querySelector('.card-avatar'), login);
+      link.addEventListener('click', e => selectUser(e, login));
+      return { login, link, hash: await FS.sha256(login.toLowerCase()), tile: link.querySelector('.card-svg') };
+    }));
+    galleryCards.push(...cards);
+    cards.forEach(paintCard);
+    $('gallery-grid').append(...cards.map(card => card.link));
+    return cards;
+  }
+
   async function loadGallery() {
-    if (galleryLoaded) return;
-    galleryLoaded = true;
-    const grid = $('gallery-grid');
-    const loading = $('gallery-loading');
+    const featured = [SAMPLE, DEMO, 'hubot', 'grinch'];
+    await addGalleryCards(featured);
     try {
-      const res = await fetch('https://api.github.com/events?per_page=100');
-      if (!res.ok) throw new Error('API ' + res.status);
+      const res = await fetch('https://api.github.com/events?per_page=30', { signal: AbortSignal.timeout?.(8000) });
+      if (!res.ok) return;
       const events = await res.json();
-      const seen = new Set();
-      for (const evt of events) {
-        const login = evt.actor && evt.actor.login;
-        if (login && !seen.has(login) && !/bot/i.test(login)) {
-          seen.add(login);
-          galleryUsers.push({ login, avatar: evt.actor.avatar_url });
-        }
-      }
-      for (let i = galleryUsers.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [galleryUsers[i], galleryUsers[j]] = [galleryUsers[j], galleryUsers[i]];
-      }
-      galleryUsers = galleryUsers.slice(0, 18);
-      if (!galleryUsers.length) { loading.innerHTML = '<em>No active users found. Try refreshing.</em>'; return; }
-      loading.remove();
-
-      const queue = galleryUsers.map((u, i) => {
-        const card = document.createElement('div');
-        card.className = 'gallery-card';
-        card.tabIndex = 0;
-        card.setAttribute('role', 'button');
-        card.setAttribute('aria-label', `View sweater for ${u.login}`);
-        card.innerHTML = `<div class="card-svg"></div><div class="card-info"><img class="card-avatar" src="${u.avatar}&s=44" alt="" loading="lazy"><span class="card-username"></span></div>`;
-        card.querySelector('.card-username').textContent = u.login;
-        const go = () => { $('username').value = u.login; knit(u.login); window.scrollTo({ top: 0, behavior: 'smooth' }); };
-        card.addEventListener('click', go);
-        card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
-        grid.appendChild(card);
-        return [u, card, i];
-      });
-      // Fetch contribution graphs a few at a time to be polite.
+      const logins = [...new Set(events.map(e => e.actor?.login).filter(login => login && validName(login) && !/bot/i.test(login)))];
+      const live = logins.filter(login => !featured.includes(login.toLowerCase())).slice(0, 8);
+      if (!live.length) return;
+      $('gallery-note').textContent = 'A few favorites, plus sweaters from developers recently active on GitHub.';
+      const cards = await addGalleryCards(live);
       const workers = Array.from({ length: 4 }, async () => {
-        while (queue.length) {
-          const [u, card] = queue.shift();
-          await renderGalleryCard(u, card);
+        while (cards.length) {
+          const card = cards.shift();
+          ({ contribs: card.contribs } = await getContribs(card.login));
+          paintCard(card);
         }
       });
       await Promise.all(workers);
-    } catch (err) {
-      console.warn('Gallery fetch failed:', err);
-      loading.innerHTML = '<em>Could not fetch recent users. The GitHub API may be napping by the fire.</em>';
+    } catch {
+      // The house knits stay available when GitHub is unreachable or rate-limited.
     }
   }
 
-  // ── Boot ───────────────────────────────────────────────────
   const params = new URLSearchParams(window.location.search);
   const pal = (params.get('palette') || '').toLowerCase();
-  if (FS.PALETTES[pal]) {
+  if (Object.hasOwn(FS.PALETTES, pal)) {
     currentPalette = pal;
     $('palette-' + pal).checked = true;
   }
-  const initial = cleanName(params.get('username') || decodeURIComponent(window.location.hash.slice(1)));
+  $('try-sample').href = galleryUrl(DEMO);
+  let hashName = '';
+  try { hashName = decodeURIComponent(window.location.hash.slice(1)); } catch { /* ignore invalid escapes */ }
+  if (document.getElementById(hashName)) hashName = '';
+  const initial = cleanName(params.get('username') || hashName);
+  FS.sha256(SAMPLE).then(hash => {
+    sampleHash = hash;
+    if (!current) renderPreview();
+  }).catch(() => showError('The sweater builder requires a secure connection or localhost.'));
   if (initial) {
     $('username').value = initial;
-    $('gallery-section').hidden = true;
     knit(initial, { scroll: false });
   }
-  // Only fetch the gallery when it's visible, so it doesn't compete with a shared link's sweater.
-  if (!initial) requestAnimationFrame(loadGallery);
-
-  console.log('%c🎄 Ugly Christmas Sweater', 'font-size:20px;font-weight:bold;color:#b91c1c');
-  console.log('%cTry UglyChristmasSweater.deriveDesign(await UglyChristmasSweater.sha256("octocat"), "ugly", null, "octocat")', 'color:#1f6f43');
+  const startGallery = () => {
+    loadGallery().catch(() => { $('gallery-note').textContent = 'The lookbook is unavailable in this browser.'; });
+  };
+  if ('IntersectionObserver' in window) {
+    const galleryObserver = new IntersectionObserver(entries => {
+      if (!entries[0].isIntersecting) return;
+      galleryObserver.disconnect();
+      startGallery();
+    }, { rootMargin: '180px' });
+    galleryObserver.observe($('gallery-section'));
+  } else {
+    startGallery();
+  }
 })();

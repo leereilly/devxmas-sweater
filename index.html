@@ -16,143 +16,196 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ugly Christmas Sweater — Knit One from Your GitHub Username</title>
+  <title>Ugly Christmas Sweater - Developer Edition</title>
   <meta name="description" content="Turn your GitHub username and contribution graph into a unique, deterministic ugly Christmas sweater. SHA-256 picks the pattern, your contributions knit a Fair Isle wave, and your Dev Tartan makes the sleeves.">
-  <meta name="theme-color" content="#b91c1c">
-  <link rel="canonical" href="https://leereilly.net/ugly-christmas-sweater">
+  <meta name="theme-color" content="#f8f2e6">
+  <link rel="canonical" href="https://leereilly.net/ugly-christmas-sweater/">
 
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Ugly Christmas Sweater, Developer Edition">
+  <meta property="og:title" content="Ugly Christmas Sweater - Developer Edition">
   <meta property="og:description" content="Your GitHub username, contributions and Dev Tartan knit a one-of-a-kind ugly Christmas sweater.">
-  <meta property="og:url" content="https://leereilly.net/ugly-christmas-sweater">
+  <meta property="og:url" content="https://leereilly.net/ugly-christmas-sweater/">
   <meta property="og:image" content="https://leereilly.net/ugly-christmas-sweater/og-image.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Ugly Christmas Sweater, Developer Edition. A red knit sweater with tartan sleeves and a Git branch motif.">
-  <meta property="og:site_name" content="Ugly Christmas Sweater">
+  <meta property="og:image:alt" content="Ugly Christmas Sweater - Developer Edition. Your GitHub activity, knit into a red sweater with tartan sleeves.">
+  <meta property="og:site_name" content="Ugly Christmas Sweater - Developer Edition">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Ugly Christmas Sweater, Developer Edition">
+  <meta name="twitter:title" content="Ugly Christmas Sweater - Developer Edition">
   <meta name="twitter:description" content="SHA-256 + your contribution graph → one ugly Christmas sweater. 🎄 Find yours.">
   <meta name="twitter:image" content="https://leereilly.net/ugly-christmas-sweater/og-image.png">
-  <meta name="twitter:image:alt" content="Ugly Christmas Sweater, Developer Edition. A red knit sweater with tartan sleeves and a Git branch motif.">
+  <meta name="twitter:image:alt" content="Ugly Christmas Sweater - Developer Edition. Your GitHub activity, knit into a red sweater with tartan sleeves.">
   <meta name="twitter:creator" content="@leereilly">
 
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E">
-  <link rel="preload" href="https://cdn.jsdelivr.net/fontsource/fonts/mona-sans:vf@latest/latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="https://fonts.gstatic.com/s/barlowcondensed/v13/HTxwL3I-JCGChYJ8VI-L6OO_au7B45L0z3bWuYMBYro.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
-<!-- If you're reading this, you're the kind of person who views source. You'd look great in a sweater. -->
 <body>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="corner-toggles">
-    <button class="icon-toggle" id="snow-toggle" aria-label="Toggle snowfall" title="Toggle snowfall">❄️</button>
-    <button class="icon-toggle" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle light/dark mode"><span class="icon-sun">☀️</span><span class="icon-moon">🌙</span></button>
-  </div>
-  <a href="#sweater-form" class="skip-link">Skip to content</a>
-
-  <header>
-    <a href="./" class="logo-sweater" id="logo-sweater" aria-label="Ugly Christmas Sweater home"></a>
-    <h1><a href="./" id="logo-link">Ugly Christmas <span class="accent">Sweater</span></a></h1>
-    <div class="divider"></div>
-    <p class="subtitle">Every developer deserves an ugly Christmas sweater</p>
-    <p class="subtitle small">SHA-256 picks the pattern, your contributions knit a band of it, and your <a href="https://leereilly.net/dev-tartan">Dev Tartan</a> makes the sleeves.</p>
-    <nav class="header-nav">
-      <a href="about.html">About</a>
-      <a href="https://github.com/leereilly/ugly-christmas-sweater">Source</a>
-    </nav>
+  <a href="#username" class="skip-link">Skip to sweater builder</a>
+  <header class="site-header">
+    <div class="shell topbar">
+      <a href="./" class="brand" id="logo-link">
+        <img src="favicon.svg" alt="" width="38" height="38">
+        <span>UGLY CHRISTMAS SWEATER<small>DEVELOPER EDITION</small></span>
+      </a>
+      <nav class="header-nav" aria-label="Main navigation">
+        <a href="#gallery-section">Gallery</a>
+        <a href="about.html">How it works</a>
+        <a class="source-link" href="https://github.com/leereilly/ugly-christmas-sweater" aria-label="Source on GitHub" title="Source on GitHub"><svg class="icon" aria-hidden="true"><use href="icons.svg#github"/></svg></a>
+      </nav>
+      <div class="site-toggles">
+        <button class="icon-toggle" id="snow-toggle" type="button" aria-label="Snowfall" title="Toggle snowfall"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4l3 3 3-3m-6 16 3-3 3 3M4 10l4-1-1-4m10 14-1-4 4-1M4 14l4 1-1 4m10-14-1 4 4 1"/></svg><span>Snow</span></button>
+        <button class="icon-toggle" id="theme-toggle" type="button" aria-label="Dark mode" title="Toggle dark mode"><svg class="icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 15A9 9 0 0 1 9 3.4 9 9 0 1 0 20.6 15Z"/></svg><svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/><circle cx="12" cy="12" r="4.5"/></svg><span>Dark</span></button>
+      </div>
+    </div>
   </header>
+  <div class="knit-border" aria-hidden="true"></div>
 
   <main>
-    <form class="input-section" id="sweater-form">
-      <label for="username">GitHub Username:</label>
-      <input type="text" id="username" placeholder="e.g. octocat" autocomplete="off" spellcheck="false" required aria-label="GitHub username">
-      <button type="submit" class="btn btn-red" id="generate-btn">Knit Sweater</button>
-    </form>
-    <div class="input-error" id="input-error" role="alert">Please enter a GitHub username.</div>
+    <div class="shell studio">
+      <div class="studio-intro">
+        <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="icons.svg#star"/></svg> Developer edition</p>
+        <h1>Ugly<br> Christmas <em>Sweater.</em></h1>
+        <p class="lede">Your contribution graph has a dress code. Your username seeds its own design: SHA-256 picks the colours and motifs, and your contributions shape the knit.</p>
+        <form id="sweater-form" class="input-section" novalidate>
+          <label class="eyebrow step" for="username"><span>01</span> GitHub username</label>
+          <div class="form-row">
+            <div class="input-wrap"><span aria-hidden="true">@</span><input type="text" id="username" placeholder="octocat" autocomplete="off" autocapitalize="none" spellcheck="false" required aria-describedby="input-error"></div>
+            <button type="submit" class="btn btn-red" id="generate-btn"><span id="generate-text">Knit my sweater</span><svg class="icon" aria-hidden="true"><use href="icons.svg#right"/></svg></button>
+          </div>
+          <p class="input-hint">Knit yours. Knit a coworker&rsquo;s. Knit your boss&rsquo;s and make it weird.</p>
+          <p class="knit-progress" id="knit-progress" aria-hidden="true" hidden>Counting contributions. Untangling yarn.</p>
+          <p id="input-error" class="input-error" role="alert" hidden></p>
+        </form>
+        <fieldset class="palette-toggle">
+          <legend class="eyebrow step"><span>02</span> Pick your yarn</legend>
+          <div class="palettes">
+            <input type="radio" name="palette" id="palette-classic" value="classic" checked>
+            <label for="palette-classic"><span class="yarn yarn-classic"></span>Classic</label>
+            <input type="radio" name="palette" id="palette-github" value="github">
+            <label for="palette-github"><span class="yarn yarn-github"></span>GitHub</label>
+            <input type="radio" name="palette" id="palette-microsoft" value="microsoft">
+            <label for="palette-microsoft"><span class="yarn yarn-microsoft"></span>Microsoft</label>
+            <input type="radio" name="palette" id="palette-ugly" value="ugly" aria-describedby="ugly-hint">
+            <label for="palette-ugly" title="Someone's aunt is going to love this."><span class="yarn yarn-ugly"></span>Extra Ugly</label>
+            <span class="sr-only" id="ugly-hint">Someone&rsquo;s aunt is going to love this.</span>
+          </div>
+        </fieldset>
+        <p class="try-sample">Just browsing? <a href="?username=macgregor" id="try-sample">Try @macgregor <span aria-hidden="true">&rarr;</span></a></p>
+        <noscript><p class="input-error">Enable JavaScript to knit your sweater in the browser.</p></noscript>
+      </div>
 
-    <div class="palette-toggle" id="palette-toggle">
-      <span>Yarn:</span>
-      <input type="radio" name="palette" id="palette-classic" value="classic" checked>
-      <label for="palette-classic">Classic</label>
-      <input type="radio" name="palette" id="palette-github" value="github">
-      <label for="palette-github">GitHub</label>
-      <input type="radio" name="palette" id="palette-microsoft" value="microsoft">
-      <label for="palette-microsoft">Microsoft</label>
-      <input type="radio" name="palette" id="palette-ugly" value="ugly">
-      <label for="palette-ugly">Extra Ugly</label>
+      <figure class="preview" id="preview" aria-labelledby="preview-title">
+        <div class="stage">
+          <div class="stage-head eyebrow">
+            <h2 id="preview-title">The fitting room</h2>
+            <span id="preview-mode">Sample knit</span>
+          </div>
+          <svg class="stage-star star-left" aria-hidden="true"><use href="icons.svg#star"/></svg>
+          <svg class="stage-star star-right" aria-hidden="true"><use href="icons.svg#star"/></svg>
+          <svg class="stage-star star-small" aria-hidden="true"><use href="icons.svg#star"/></svg>
+          <div class="window-light" aria-hidden="true"></div>
+          <div class="sweater-container" id="sweater-display"></div>
+          <button class="loose-thread" id="loose-thread" type="button" aria-label="Gently pull the loose cuff thread" title="Gently pull the loose cuff thread"></button>
+          <div class="wool-sticker" aria-hidden="true"><span><strong>100%</strong>Digital<br>wool</span></div>
+          <div class="window-glass" aria-hidden="true"></div>
+          <div class="camera-flash" aria-hidden="true"></div>
+        </div>
+        <figcaption class="preview-caption">
+          <div class="preview-name">
+            <img class="avatar" id="user-avatar" alt="" width="38" height="38" hidden>
+            <div><p class="eyebrow" id="preview-kicker">FROM THE LOOKBOOK</p><p id="display-name">@github</p></div>
+          </div>
+          <p class="contrib-note" id="contrib-note">A sample in Classic yarn</p>
+        </figcaption>
+        <div class="preview-tools">
+          <span class="thread-hint">Pull the loose thread. We dare you.</span>
+          <button class="btn btn-red" id="preview-download" type="button" disabled>Download PNG</button>
+        </div>
+        <figure class="print-photo" id="print-photo" hidden><img id="photo-image" alt="A miniature print of your downloaded sweater" width="100" height="100"><figcaption>Fresh off the knit.</figcaption></figure>
+        <p class="sr-only" id="scene-status" role="status"></p>
+      </figure>
+      <p id="knit-status" class="sr-only" role="status"></p>
     </div>
 
-    <div class="result" id="result" hidden>
-      <div class="username-label" id="username-label">The sweater of <span id="display-name"></span><img class="avatar" id="user-avatar" alt="" hidden></div>
-      <div class="contrib-note" id="contrib-note"></div>
-      <div class="sweater-container" id="sweater-display" aria-live="polite"></div>
-
-      <div class="actions">
-        <button type="button" class="btn btn-green" id="download-svg">Download SVG</button>
-        <button type="button" class="btn btn-green" id="download-png">Download PNG</button>
-        <button type="button" class="btn btn-gold" id="download-chart">Download Knitting Chart (SVG)</button>
+    <section class="shell result" id="result" aria-labelledby="result-title" hidden>
+      <div class="pattern-heading">
+        <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="icons.svg#star"/></svg> Off the needles</p>
+        <h2 id="result-title">The pattern card.</h2>
       </div>
-      <p class="chart-status" id="chart-status" role="status" aria-live="polite"></p>
-
-      <section class="specs" id="specs" aria-label="Sweater specs">
-        <h3>Knitting Pattern</h3>
-        <div class="swatches" id="swatches"></div>
-        <dl class="spec-list" id="spec-list"></dl>
-      </section>
-
-      <div class="share-links" id="share-links">
-        <span>Share your sweater:</span>
-        <a id="share-x" href="#" target="_blank" rel="noopener" aria-label="Share on X">𝕏</a>
-        <a id="share-bluesky" href="#" target="_blank" rel="noopener">Bluesky</a>
-        <a id="share-linkedin" href="#" target="_blank" rel="noopener">LinkedIn</a>
-        <a id="share-threads" href="#" target="_blank" rel="noopener">Threads</a>
-        <a id="share-copy" href="#">📋 Copy Link</a>
-      </div>
-    </div>
-
-    <aside class="promo" aria-label="Advertisement: the official GitHub Ugly Sweater">
-      <div class="promo-tag">📺 A Word From Our Sponsor (It's Us)</div>
-      <a class="promo-card" href="https://thegithubshop.com/products/1550192-ugly-sweater-v-2024" target="_blank" rel="noopener">
-        <div class="promo-art">
-          <img src="https://thegithubshop.com/cdn/shop/files/Apparel_Universe24_Shirt_4892af59-adfd-4300-915a-4f2a1fdd288f.jpg?v=1734127378&amp;width=900" alt="The official GitHub Ugly Sweater v.2024" loading="lazy" width="900" height="900">
-          <div class="promo-burst"><span>100%<br>REAL<br>YARN!</span></div>
-        </div>
-        <div class="promo-copy">
-          <p class="promo-kicker">Tired of sweaters made of <code>&lt;rect&gt;</code> elements?</p>
-          <h2>Knit it IRL!</h2>
-          <p class="promo-pitch">Introducing the <strong>official GitHub Ugly Sweater v.2024</strong>. It's like your SVG, but it keeps you <em>warm</em>!</p>
-          <ul>
-            <li>✅ Renders in every browser, including your eyes</li>
-            <li>✅ Zero merge conflicts with your eggnog</li>
-            <li>✅ Scales to any holiday party without <code>viewBox</code></li>
-            <li>✅ Your aunt will finally ask what you do for work</li>
-          </ul>
-          <span class="promo-cta">🎁 Ship It To Me! 🎁</span>
-          <p class="promo-fine">But wait, there's more! Operators are standing by.* <small>*Operators are Hubbers. They may be at lunch. Not knit from your SHA-256. Contribution graph sold separately.</small></p>
-        </div>
-      </a>
-    </aside>
-
-    <section class="gallery-section" id="gallery-section">
-      <h2>Recently Active Sweater Wearers</h2>
-      <div class="divider"></div>
-      <p class="gallery-subtitle">Sweaters of developers active on GitHub right now</p>
-      <div class="gallery-grid" id="gallery-grid">
-        <div class="gallery-loading" id="gallery-loading"><div class="spinner"></div> Untangling the yarn&hellip;</div>
+      <div class="pattern-card">
+        <section class="specs" aria-labelledby="specs-title">
+          <h3 id="specs-title">Knit details</h3>
+          <div class="swatches" id="swatches"></div>
+          <dl class="spec-list" id="spec-list"></dl>
+        </section>
+        <section class="takeaway" aria-labelledby="takeaway-title">
+          <h3 id="takeaway-title">Take it home</h3>
+          <div class="actions" aria-label="Downloads">
+            <button type="button" class="btn" id="download-svg">SVG</button>
+            <button type="button" class="btn" id="download-png">PNG</button>
+            <button type="button" class="btn" id="download-chart">Knitting chart (SVG)</button>
+          </div>
+          <p class="chart-status" id="chart-status" role="status"></p>
+          <div class="share-links" id="share-links">
+            <h3>Share your sweater</h3>
+            <button id="share-copy" class="btn btn-red" type="button"><span id="copy-text">Copy link</span></button>
+            <div class="socials">
+              <a id="share-bluesky" target="_blank" rel="noopener">Bluesky</a>
+              <a id="share-linkedin" target="_blank" rel="noopener">LinkedIn</a>
+              <a id="share-threads" target="_blank" rel="noopener">Threads</a>
+              <a id="share-x" target="_blank" rel="noopener" aria-label="Share on X">X</a>
+            </div>
+          </div>
+        </section>
       </div>
     </section>
+
+    <section class="gallery-section" id="gallery-section" aria-labelledby="gallery-title">
+      <div class="shell">
+        <div class="section-heading">
+          <div><p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="icons.svg#star"/></svg> The lookbook</p><h2 id="gallery-title">Fresh off the needles.</h2></div>
+          <p id="gallery-note">From GitHub profiles to holiday party fits. Pick a sweater to try it on.</p>
+        </div>
+        <div class="gallery-grid" id="gallery-grid"></div>
+      </div>
+    </section>
+
+    <aside class="shell promo" aria-labelledby="promo-title">
+      <div class="promo-card">
+        <div class="promo-ribbon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18v4H3zm2 4v8h14v-8M12 9v12m0-12C5 9 5 2 9 3c2 .5 3 6 3 6Zm0 0c7 0 7-7 3-6-2 .5-3 6-3 6Z"/></svg> Gift it. Wear it. Ship it.</div>
+        <a class="promo-art" href="https://thegithubshop.com/products/1550192-ugly-sweater-v-2024" target="_blank" rel="noopener" aria-label="Shop the official GitHub Ugly Sweater">
+          <img src="https://thegithubshop.com/cdn/shop/files/Apparel_Universe24_Shirt_4892af59-adfd-4300-915a-4f2a1fdd288f.jpg?v=1734127378&amp;width=900" alt="The official GitHub Ugly Sweater v.2024" loading="lazy" width="900" height="900">
+          <span class="shop-sticker"><strong>For<br>sale!</strong><small>Actual yarn</small></span>
+        </a>
+        <div class="promo-copy">
+          <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="icons.svg#star"/></svg> The GitHub Shop holiday pick</p>
+          <h2 id="promo-title">Actual yarn.<br>Zero merge conflicts.</h2>
+          <p>For when you need to be warm in production.</p>
+          <p>Visit your local embroiderer for customizations.</p>
+          <a class="btn promo-cta" href="https://thegithubshop.com/products/1550192-ugly-sweater-v-2024" target="_blank" rel="noopener">Shop the real sweater <svg class="icon" aria-hidden="true"><use href="icons.svg#out"/></svg></a>
+          <p class="promo-fine">The official shop design, not a physical copy of your generated sweater. Lavinia wanted me to make it absolutely clear!!!</p>
+        </div>
+      </div>
+    </aside>
   </main>
 
-  <footer>
-    <p>Knit with bits &amp; bytes &bull; SHA-256 + contributions &rarr; sweater</p>
-    <p><a href="https://github.com/leereilly/ugly-christmas-sweater">Source on GitHub</a> &bull; Built with <a href="https://github.com/features/copilot/cli">GitHub Copilot CLI</a> &bull; Sibling of <a href="https://leereilly.net/dev-tartan">Dev Tartan</a></p>
+  <footer class="site-footer">
+    <div class="knit-border" aria-hidden="true"></div>
+    <div class="shell footer-row">
+      <p>Built with <a href="https://github.com/features/copilot/cli">Copilot CLI</a>. Finished with questionable taste.</p>
+      <nav aria-label="Footer"><a href="about.html">How it works</a><a href="https://github.com/leereilly/ugly-christmas-sweater">Source</a><a href="https://leereilly.net/dev-tartan">Dev Tartan</a></nav>
+    </div>
   </footer>
 
   <script src="octicons.js"></script>
   <script src="tartan.js"></script>
   <script src="sweater.js"></script>
   <script src="chrome.js"></script>
+  <script src="scene-effects.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
