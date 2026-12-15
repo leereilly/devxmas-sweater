@@ -158,13 +158,14 @@
       ['Sleeves', d.tartan
         ? `${d.tartan.name} ${tartanChips(d.tartan.sett)} <small>(<a href="https://leereilly.net/dev-tartan?username=${encodeURIComponent(d.username)}" target="_blank" rel="noopener">see it on Dev Tartan</a>)</small>`
         : { plain: 'Plain', stripes: 'Cuff stripes', motifs: 'Cuff motifs', chevrons: 'Chevrons', candy: 'Candy stripes', scatter: 'Scattered motifs', waves: 'Wavy lines' }[d.sleeve.style]],
-      ['Contribution wave', d.contribs ? 'One stitched column per week of your year, taller in busier weeks' : 'Not knit (no contribution data)'],
+      ['Contribution snowflakes', !d.contribs ? 'Not knit (no contribution data)'
+        : d.contribs.total ? 'Read left to right: busier stretches of your year make larger snowflakes' : 'No public contributions to stitch'],
       ['Rows knit', String(d.bands.length)],
     ];
     if (d.contribs) {
       rows.push(['Contributions', d.contribs.total.toLocaleString()]);
       rows.push(['Longest streak', `${d.contribs.longestStreak} ${d.contribs.longestStreak === 1 ? 'day' : 'days'} straight. We had to open another bag of yarn.`]);
-      rows.push(['Best day', `${d.contribs.bestDay} ${d.contribs.bestDay === 1 ? 'contribution' : 'contributions'} in one day. We reinforced that week.`]);
+      rows.push(['Best day', `${d.contribs.bestDay} ${d.contribs.bestDay === 1 ? 'contribution' : 'contributions'} in one day.`]);
     }
     $('spec-list').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
   }

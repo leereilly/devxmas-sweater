@@ -310,15 +310,11 @@
       return [...forward, ...reverse];
     }
 
-  // Ugly Christmas Sweater yarn -> Dev Tartan palette
-  const YARN_TO_TARTAN = { classic: 'traditional', github: 'github', microsoft: 'microsoft', ugly: 'microsoft' };
-
-  // Same lookup order as Dev Tartan: real clan tartan first, otherwise derived from the hash.
-  function tartanFor(username, hashBytes, yarn) {
+  // Match Dev Tartan's default: a clan sett if available, otherwise the Traditional palette.
+  function tartanFor(username, hashBytes) {
     const clan = lookupClanTartan(username || '');
     if (clan) return { name: clan.displayName + ' clan tartan', sett: clan.sett, clan: true };
-    const paletteKey = YARN_TO_TARTAN[yarn] || 'traditional';
-    return { name: 'Dev Tartan (' + paletteKey + ' palette)', sett: deriveSett(hashBytes, TARTAN_PALETTES[paletteKey]), clan: false };
+    return { name: 'Dev Tartan (traditional palette)', sett: deriveSett(hashBytes, TARTAN_PALETTES.traditional), clan: false };
   }
 
   // SVG <pattern> with warp + multiplied weft; one symmetric repeat spans repeatSize units.

@@ -242,10 +242,9 @@
     const hasHero = r.chance(0.6) || !!forced;
 
     // A little bit of tartan: the exact sett Dev Tartan generates for this username.
-    const tartan = global.DevTartan ? global.DevTartan.tartanFor(username || '', hashBytes, paletteKey) : null;
+    const tartan = global.DevTartan ? global.DevTartan.tartanFor(username || '', hashBytes) : null;
     const tartanPlacement = tartan ? 'sleeves' : null;
 
-    // Contributions become a Fair Isle "wave": one stitched column per week, taller in busier weeks.
     const contribPos = r.pick(['mid', 'bottom', 'mid']);
     const contribBand = { type: 'contrib', h: 62, bg: r.pick(bgPool), fg: fgFor() };
 
@@ -374,24 +373,31 @@
       }
       case 'contrib': {
         const weeks = d.contribs.weeks;
-        const n = Math.max(weeks.length, 1);
-        const totals = weeks.map(w => (w.contribution_days || []).reduce((sum, day) => sum + (day.count | 0), 0));
-        const max = Math.max(1, ...totals);
-        const cell = 300 / n, rows = 9, mid = 4;
-        const x0 = 300 - (n * cell) / 2;
-        const top = cy - (rows * cell) / 2;
-        const g = 0.5, sz = (cell - g * 2).toFixed(2);
-        const stitch = (col, row) => `M${(x0 + col * cell + g).toFixed(2)} ${(top + row * cell + g).toFixed(2)}h${sz}v${sz}h-${sz}z`;
-        let peaks = '', base = '';
-        totals.forEach((t, i) => {
-          // sqrt keeps quiet weeks visible next to a monster week
-          const lvl = t === 0 ? 0 : Math.max(1, Math.ceil(4 * Math.sqrt(t / max)));
-          for (let row = mid - lvl; row <= mid + lvl; row++) if (row !== mid) peaks += stitch(i, row);
-          base += stitch(i, mid);
+        const n = Math.min(5, weeks.length);
+        const totals = Array(n).fill(0);
+        weeks.forEach((week, i) => {
+          const slot = Math.floor(i * n / weeks.length);
+          for (const day of week.contribution_days || []) totals[slot] += day.count | 0;
         });
-        const baseColor = c.extra !== b.fg ? c.extra : c.body;
+        const max = Math.max(1, ...totals);
         out.push(`<rect x="${X0}" y="${(b.y + 2).toFixed(2)}" width="${W}" height="2" fill="${b.fg}"/><rect x="${X0}" y="${(b.y + b.h - 4).toFixed(2)}" width="${W}" height="2" fill="${b.fg}"/>`);
-        out.push(`<path d="${peaks}" fill="${b.fg}"/><path d="${base}" fill="${baseColor}"/>`);
+        totals.forEach((total, i) => {
+          if (!total) return;
+          const radius = 1 + Math.ceil(3 * Math.sqrt(total / max));
+          const cx = 300 + (i - (n - 1) / 2) * 58;
+          const cell = 5.5;
+          let stitches = '';
+          for (let y = -radius; y <= radius; y++) {
+            for (let x = -radius; x <= radius; x++) {
+              const ax = Math.abs(x), ay = Math.abs(y);
+              const spoke = !ax || !ay || ax === ay;
+              const branch = radius >= 3 && Math.min(ax, ay) === 1 && Math.max(ax, ay) === radius - 1;
+              if (!spoke && !branch) continue;
+              stitches += `M${(cx + (x - 0.5) * cell).toFixed(2)} ${(cy + (y - 0.5) * cell).toFixed(2)}h${cell}v${cell}h-${cell}z`;
+            }
+          }
+          out.push(`<path data-contribution-snowflake d="${stitches}" fill="${b.fg}"/>`);
+        });
         break;
       }
       case 'hero': {
@@ -439,9 +445,11 @@
         break;
     }
     if (!flat) {
+      if (tartanSleeve) parts.push('<g opacity=".4">');
       parts.push(`<path d="${SLEEVE}" fill="url(#${pid}-knit)"/><path d="${SLEEVE}" fill="url(#${pid}-fiber)"/><path d="${SLEEVE}" fill="url(#${pid}-sleeve-${right ? 'right' : 'left'})"/>`);
       parts.push(`<ellipse cx="-21" cy="180" rx="15" ry="140" transform="rotate(-4 -21 180)" fill="url(#${pid}-fold-light)" opacity=".53"/>`);
       parts.push(`<ellipse cx="23" cy="212" rx="12" ry="124" transform="rotate(4 23 212)" fill="url(#${pid}-fold-shadow)" opacity=".45"/>`);
+      if (tartanSleeve) parts.push('</g>');
     }
     parts.push('</g>');
     if (!flat) parts.push(`<path d="${SLEEVE}" fill="none" stroke="#180d0c" stroke-opacity=".32" stroke-width="1.3"/>`);
