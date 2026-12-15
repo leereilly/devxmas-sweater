@@ -35,6 +35,7 @@
       <h1>Santa<br><em>was here.</em></h1>
       <p class="lede">The milk is gone. So is this page. Head back to the fitting room and knit something Santa would steal.</p>
       <a class="btn btn-red" href="./">Back to the fitting room <svg class="icon" aria-hidden="true"><use href="icons.svg#right"/></svg></a>
+      <p class="redirect-note" id="redirect-note" role="status" hidden></p>
     </div>
     <figure class="error-scene">
       <img id="holiday-gif" src="https://media.giphy.com/media/3TJsz32VlOdAqrbZHw/giphy_s.gif" alt="Santa's hand grabs a glass of milk from an Octocat tartan blanket, with a Christmas tree in the background.">
@@ -53,8 +54,22 @@
         const target = new URL(document.baseURI);
         target.search = location.search;
         target.searchParams.set('username', m[1]);
-        location.replace(target);
-        return;
+        // Let the 404 joke land before heading to the sweater.
+        const note = document.getElementById('redirect-note');
+        const link = document.createElement('a');
+        link.href = target;
+        link.textContent = `@${m[1]}`;
+        const seconds = document.createElement('span');
+        note.append('Knitting ', link, '\u2019s sweater in ', seconds, '\u2026');
+        note.hidden = false;
+        let left = 5;
+        const tick = () => {
+          if (left === 0) return location.replace(target);
+          seconds.textContent = `${left} ${left === 1 ? 'second' : 'seconds'}`;
+          left--;
+          setTimeout(tick, 1000);
+        };
+        tick();
       }
       const image = document.getElementById('holiday-gif');
       const toggle = document.getElementById('gif-toggle');
