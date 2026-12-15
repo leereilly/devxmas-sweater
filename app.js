@@ -2,7 +2,7 @@
   'use strict';
   const FS = window.UglyChristmasSweater;
   const $ = id => document.getElementById(id);
-  const SITE = 'https://leereilly.net/ugly-christmas-sweater/';
+  const SITE = 'https://leereilly.net/devxmas-sweater/';
   const DEFAULT_TITLE = document.title;
   const SAMPLE = 'github';
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');

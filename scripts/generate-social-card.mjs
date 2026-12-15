@@ -52,7 +52,7 @@ h1{margin:25px 0 20px;font:900 126px/.81 Display,sans-serif;letter-spacing:-1px;
 </style></head><body><div class="border"></div>
 <div class="copy"><div class="eyebrow">${star} Developer edition</div><h1>Ugly<br>Christmas<br><em>Sweater.</em></h1><p>Your GitHub activity.<br>One gloriously ugly knit.</p><div class="cta">Find your sweater <span>&rarr;</span></div></div>
 <div class="stage"><div class="sweater">${sweater}</div><div class="spark">${star}</div><div class="spark two">${star}</div><div class="badge"><span><strong>100%</strong>Digital<br>wool</span></div></div>
-<div class="url">leereilly.net/ugly-christmas-sweater</div></body></html>`;
+<div class="url">leereilly.net/devxmas-sweater</div></body></html>`;
 
 const temporary = await mkdtemp(join(tmpdir(), 'sweater-social-'));
 try {

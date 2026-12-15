@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#f8f2e6">
   <base href="/">
   <script>
-    if (location.pathname.startsWith('/ugly-christmas-sweater/')) document.querySelector('base').href = '/ugly-christmas-sweater/';
+    if (location.pathname.startsWith('/devxmas-sweater/')) document.querySelector('base').href = '/devxmas-sweater/';
   </script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
@@ -20,7 +20,7 @@
       <nav class="header-nav" aria-label="Main navigation">
         <a href="./#gallery-section">Gallery</a>
         <a href="about.html">What the..</a>
-        <a class="source-link" href="https://github.com/leereilly/ugly-christmas-sweater" aria-label="Source on GitHub" title="Source on GitHub"><svg class="icon" aria-hidden="true"><use href="icons.svg#github"/></svg></a>
+        <a class="source-link" href="https://github.com/leereilly/devxmas-sweater" aria-label="Source on GitHub" title="Source on GitHub"><svg class="icon" aria-hidden="true"><use href="icons.svg#github"/></svg></a>
       </nav>
       <div class="site-toggles">
         <button class="icon-toggle" id="snow-toggle" type="button" aria-label="Snowfall" title="Toggle snowfall"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4l3 3 3-3m-6 16 3-3 3 3M4 10l4-1-1-4m10 14-1-4 4-1M4 14l4 1-1 4m10-14-1 4 4 1"/></svg><span>Snow</span></button>
@@ -48,7 +48,7 @@
   <script src="chrome.js"></script>
   <script>
     (function () {
-      const m = location.pathname.match(/^\/ugly-christmas-sweater\/@?([a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38})\/?$/i);
+      const m = location.pathname.match(/^\/devxmas-sweater\/@?([a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38})\/?$/i);
       if (m) {
         const target = new URL(document.baseURI);
         target.search = location.search;

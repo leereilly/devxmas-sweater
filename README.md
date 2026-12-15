@@ -6,7 +6,7 @@
 
 Type a GitHub username and get a unique sweater. SHA-256 picks the pattern, your contribution history knits a Fair Isle wave and a row of snowflakes, and the sleeves use your [Dev Tartan](https://leereilly.net/dev-tartan).
 
-👉 **[Knit yours](https://leereilly.net/ugly-christmas-sweater/)**
+👉 **[Knit yours](https://leereilly.net/devxmas-sweater/)**
 
 ## How it works
 
@@ -46,7 +46,7 @@ python3 -m http.server
 # open http://localhost:8000
 ```
 
-Any static file server works. It's deployable to GitHub Pages as-is (`404.html` supports username deep links under `/ugly-christmas-sweater/`).
+Any static file server works. It's deployable to GitHub Pages as-is (`404.html` supports username deep links under `/devxmas-sweater/`).
 
 ## Files
 
