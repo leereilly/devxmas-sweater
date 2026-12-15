@@ -5,7 +5,6 @@
   const SITE = 'https://leereilly.net/ugly-christmas-sweater/';
   const DEFAULT_TITLE = document.title;
   const SAMPLE = 'github';
-  const DEMO = 'macgregor';
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   let currentPalette = 'classic';
@@ -156,8 +155,9 @@
       ['Centerpiece', d.hero ? FS.motifName(d.hero) : 'None (all bands)'],
       ['Motifs', d.motifs.map(FS.motifName).join(', ')],
       ['Sleeves', d.tartan
-        ? `${d.tartan.name} ${tartanChips(d.tartan.sett)} <small>(<a href="https://leereilly.net/dev-tartan?username=${encodeURIComponent(d.username)}" target="_blank" rel="noopener">see it on Dev Tartan</a>)</small>`
+        ? `${d.tartan.name} ${tartanChips(d.tartan.sett)}${d.tartan.custom ? '' : ` <small>(<a href="https://leereilly.net/dev-tartan?username=${encodeURIComponent(d.username)}" target="_blank" rel="noopener">see it on Dev Tartan</a>)</small>`}`
         : { plain: 'Plain', stripes: 'Cuff stripes', motifs: 'Cuff motifs', chevrons: 'Chevrons', candy: 'Candy stripes', scatter: 'Scattered motifs', waves: 'Wavy lines' }[d.sleeve.style]],
+      ['Contribution wave', d.contribs ? 'One stitched column per week of your year, taller in busier weeks' : 'Not knit (no contribution data)'],
       ['Contribution snowflakes', !d.contribs ? 'Not knit (no contribution data)'
         : d.contribs.total ? 'Read left to right: busier stretches of your year make larger snowflakes' : 'No public contributions to stitch'],
       ['Rows knit', String(d.bands.length)],
@@ -165,7 +165,7 @@
     if (d.contribs) {
       rows.push(['Contributions', d.contribs.total.toLocaleString()]);
       rows.push(['Longest streak', `${d.contribs.longestStreak} ${d.contribs.longestStreak === 1 ? 'day' : 'days'} straight. We had to open another bag of yarn.`]);
-      rows.push(['Best day', `${d.contribs.bestDay} ${d.contribs.bestDay === 1 ? 'contribution' : 'contributions'} in one day.`]);
+      rows.push(['Best day', `${d.contribs.bestDay} ${d.contribs.bestDay === 1 ? 'contribution' : 'contributions'} in one day. We reinforced that week.`]);
     }
     $('spec-list').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
   }
@@ -444,7 +444,6 @@
       currentPalette = e.target.value;
       renderPreview();
       updateUrl(current?.username);
-      $('try-sample').href = galleryUrl(DEMO);
       for (const card of galleryCards) {
         card.link.href = galleryUrl(card.login);
         paintCard(card);
@@ -460,7 +459,6 @@
     knit(username);
   }
 
-  $('try-sample').addEventListener('click', e => selectUser(e, DEMO));
   $('logo-link').addEventListener('click', e => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
@@ -507,14 +505,14 @@
   }
 
   async function loadGallery() {
-    const featured = [SAMPLE, DEMO, 'hubot', 'grinch'];
+    const featured = ['taylormileski', 'al-evans', 'laviniasf', 'hubot', 'grinch'];
     await addGalleryCards(featured);
     try {
       const res = await fetch('https://api.github.com/events?per_page=30', { signal: AbortSignal.timeout?.(8000) });
       if (!res.ok) return;
       const events = await res.json();
       const logins = [...new Set(events.map(e => e.actor?.login).filter(login => login && validName(login) && !/bot/i.test(login)))];
-      const live = logins.filter(login => !featured.includes(login.toLowerCase())).slice(0, 8);
+      const live = logins.filter(login => ![SAMPLE, ...featured].includes(login.toLowerCase())).slice(0, 12 - featured.length);
       if (!live.length) return;
       $('gallery-note').textContent = 'A few favorites, plus sweaters from developers recently active on GitHub.';
       const cards = await addGalleryCards(live);
@@ -537,7 +535,6 @@
     currentPalette = pal;
     $('palette-' + pal).checked = true;
   }
-  $('try-sample').href = galleryUrl(DEMO);
   let hashName = '';
   try { hashName = decodeURIComponent(window.location.hash.slice(1)); } catch { /* ignore invalid escapes */ }
   if (document.getElementById(hashName)) hashName = '';

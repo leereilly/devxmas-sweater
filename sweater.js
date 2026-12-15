@@ -115,6 +115,28 @@
     },
   };
 
+  // One-off knits for special usernames. They override the chosen palette.
+  const HOUSE_KNITS = {
+    hubot: {
+      colors: {
+        body: '#ff7a00', bodyDark: '#e04f00', second: '#ff9d00', secondDark: '#c43d00',
+        light: '#fff1d6', extra: '#ffc400', sleeve: '#ff7a00', rib: '#e04f00', collar: '#c43d00', alt: '#ffc400',
+      },
+      hero: 'hubot',
+      tartan: {
+        name: 'Hubot Orange (house tartan)', clan: false, custom: true,
+        sett: [
+          { color: { name: 'Burnt Orange', hex: '#c43d00' }, width: 6 },
+          { color: { name: 'Safety Orange', hex: '#ff7a00' }, width: 28 },
+          { color: { name: 'Tangerine', hex: '#ff9d00' }, width: 10 },
+          { color: { name: 'Amber', hex: '#ffc400' }, width: 4 },
+          { color: { name: 'Rust', hex: '#e04f00' }, width: 16 },
+          { color: { name: 'Peach', hex: '#fff1d6' }, width: 2 },
+        ],
+      },
+    },
+  };
+
   function mix(hexA, hexB, t) {
     const pa = parseInt(hexA.slice(1), 16), pb = parseInt(hexB.slice(1), 16);
     const ch = (p, s) => (p >> s) & 255;
@@ -169,6 +191,7 @@
   function deriveDesign(hashBytes, paletteKey, contribs, username) {
     const r = makeRng(hashBytes.slice(0, 16));   // structure + colours
     const P = PALETTES[paletteKey] || PALETTES.classic;
+    const house = HOUSE_KNITS[(username || '').toLowerCase()];
 
     const flip = r.chance(0.5);
     const A = flip ? P.a : P.b, B = flip ? P.b : P.a;
@@ -182,6 +205,7 @@
     c.rib = sleeveMode === 'contrast' ? r.pick([c.bodyDark, c.secondDark]) : r.pick([c.second, c.secondDark, c.bodyDark]);
     c.collar = r.chance(0.7) ? c.rib : r.pick([c.second, c.bodyDark]);
     c.alt = c.extra;
+    if (house) Object.assign(c, house.colors);
     const bgPool = [c.second, c.secondDark, c.bodyDark];
     const fgFor = () => (r.chance(0.82) ? c.light : c.extra);
 
@@ -229,6 +253,7 @@
 
     const special = (username || '').toLowerCase();
     const forced = special === 'octocat' || special === 'github' ? 'mark-github'
+      : house ? house.hero
       : contribs && contribs.total === 0 ? 'circle-slash' : null;
     let heroKind = r.pick(HERO_MOTIFS);
     if (paletteKey === 'github' && r.chance(0.35)) heroKind = r.pick(['mark-github', 'copilot']);
@@ -242,17 +267,19 @@
     const hasHero = r.chance(0.6) || !!forced;
 
     // A little bit of tartan: the exact sett Dev Tartan generates for this username.
-    const tartan = global.DevTartan ? global.DevTartan.tartanFor(username || '', hashBytes) : null;
+    const tartan = house ? house.tartan : global.DevTartan ? global.DevTartan.tartanFor(username || '', hashBytes) : null;
     const tartanPlacement = tartan ? 'sleeves' : null;
 
+    // Contributions are knit twice: a Fair Isle wave (one column per week) and a row of snowflakes.
     const contribPos = r.pick(['mid', 'bottom', 'mid']);
     const contribBand = { type: 'contrib', h: 62, bg: r.pick(bgPool), fg: fgFor() };
+    const snowBand = { type: 'snowflakes', h: 58, bg: r.pick(bgPool), fg: fgFor() };
 
     const avail = BAND_BOTTOM - BAND_TOP;
     const GAP = 5;
     const seq = [];
-    let used = contribs ? contribBand.h : 0;
-    const extraSlots = contribs ? 1 : 0;
+    let used = contribs ? contribBand.h + snowBand.h : 0;
+    const extraSlots = contribs ? 2 : 0;
     const add = b => {
       if (used + b.h + GAP * (seq.length + extraSlots + 2) <= avail) { seq.push(b); used += b.h; return true; }
       return false;
@@ -268,8 +295,10 @@
       else if (last !== 'fill' && add(filler())) last = 'fill';
     }
     if (contribs) {
-      const idx = contribPos === 'bottom' ? seq.length : Math.max(1, Math.floor(seq.length / 2));
-      seq.splice(idx, 0, contribBand);
+      const mid = Math.max(1, Math.floor(seq.length / 2));
+      const [waveAt, snowAt] = contribPos === 'bottom' ? [seq.length, mid] : [mid, seq.length];
+      seq.splice(Math.max(waveAt, snowAt), 0, waveAt > snowAt ? contribBand : snowBand);
+      seq.splice(Math.min(waveAt, snowAt), 0, waveAt > snowAt ? snowBand : contribBand);
     }
 
     const gap = (avail - used) / (seq.length + 1);
@@ -372,6 +401,28 @@
         break;
       }
       case 'contrib': {
+        const weeks = d.contribs.weeks;
+        const n = Math.max(weeks.length, 1);
+        const totals = weeks.map(w => (w.contribution_days || []).reduce((sum, day) => sum + (day.count | 0), 0));
+        const max = Math.max(1, ...totals);
+        const cell = 300 / n, rows = 9, mid = 4;
+        const x0 = 300 - (n * cell) / 2;
+        const top = cy - (rows * cell) / 2;
+        const g = 0.5, sz = (cell - g * 2).toFixed(2);
+        const stitch = (col, row) => `M${(x0 + col * cell + g).toFixed(2)} ${(top + row * cell + g).toFixed(2)}h${sz}v${sz}h-${sz}z`;
+        let peaks = '', base = '';
+        totals.forEach((t, i) => {
+          // sqrt keeps quiet weeks visible next to a monster week
+          const lvl = t === 0 ? 0 : Math.max(1, Math.ceil(4 * Math.sqrt(t / max)));
+          for (let row = mid - lvl; row <= mid + lvl; row++) if (row !== mid) peaks += stitch(i, row);
+          base += stitch(i, mid);
+        });
+        const baseColor = c.extra !== b.fg ? c.extra : c.body;
+        out.push(`<rect x="${X0}" y="${(b.y + 2).toFixed(2)}" width="${W}" height="2" fill="${b.fg}"/><rect x="${X0}" y="${(b.y + b.h - 4).toFixed(2)}" width="${W}" height="2" fill="${b.fg}"/>`);
+        out.push(`<path d="${peaks}" fill="${b.fg}"/><path d="${base}" fill="${baseColor}"/>`);
+        break;
+      }
+      case 'snowflakes': {
         const weeks = d.contribs.weeks;
         const n = Math.min(5, weeks.length);
         const totals = Array(n).fill(0);

@@ -2,7 +2,9 @@
 
 **Every developer deserves an ugly Christmas sweater.**
 
-Type a GitHub username and get a unique sweater. SHA-256 picks the pattern, your contribution history shapes a snowflake band, and the sleeves use your [Dev Tartan](https://leereilly.net/dev-tartan).
+<p align="center"><img src="media/gallery.svg" width="360" alt="Five ugly Christmas sweaters from the gallery cross-fading in a loop: @taylormileski, @al-evans, @laviniasf, @hubot and @grinch"></p>
+
+Type a GitHub username and get a unique sweater. SHA-256 picks the pattern, your contribution history knits a Fair Isle wave and a row of snowflakes, and the sleeves use your [Dev Tartan](https://leereilly.net/dev-tartan).
 
 👉 **[Knit yours](https://leereilly.net/ugly-christmas-sweater/)**
 
@@ -10,10 +12,10 @@ Type a GitHub username and get a unique sweater. SHA-256 picks the pattern, your
 
 ```
 "octocat" → toLowerCase → SHA-256 → deterministic sweater pattern
-github.com/octocat.contribs → weekly contributions → stitched snowflakes
+github.com/octocat.contribs → weekly contributions → Fair Isle wave + stitched snowflakes
 ```
 
-The username hash controls colours, motifs, charts and sleeve details. The contribution weeks are divided into up to five groups, oldest to newest across the band. Each group's total determines its snowflake size relative to the busiest group. A group with no contributions is left blank.
+The username hash controls colours, motifs, charts and sleeve details. Contributions are knit into two bands. In the Fair Isle wave, each week becomes a stitched column, with busier weeks forming taller peaks. In the snowflake band, the weeks are divided into up to five groups, oldest to newest; each group's total sets its snowflake size relative to the busiest group, and a group with no contributions is left blank.
 
 The sleeves use the same tartan sett Dev Tartan generates by default for that username, including its 106 clan tartans. Changing the sweater's yarn palette doesn't change the tartan.
 
@@ -23,7 +25,7 @@ The icon motifs come from [GitHub Octicons](https://primer.style/octicons/). `oc
 
 After knitting a sweater, select **Knitting chart (SVG)** for a numbered stitch grid and yarn colour key. The chart samples the current sweater, including the contribution band and tartan sleeves, before fabric texture and shading are applied. Blended tartan colours are mapped to their nearest yarn colour. The chart also reports how many colours appear in a row.
 
-**This is a colourwork reference, not a complete garment pattern.** It does not specify sizing, gauge, shaping, a back panel, construction or finishing. Some rows use more than two yarn colours, floats are not limited, and woven tartan's blended colours are only approximated. Treat it as a motif chart to adapt to a separate sweater pattern, not ready-to-knit instructions. Contributions change over time, so download a fresh chart for an updated snowflake band.
+**This is a colourwork reference, not a complete garment pattern.** It does not specify sizing, gauge, shaping, a back panel, construction or finishing. Some rows use more than two yarn colours, floats are not limited, and woven tartan's blended colours are only approximated. Treat it as a motif chart to adapt to a separate sweater pattern, not ready-to-knit instructions. Contributions change over time, so download a fresh chart for updated contribution bands.
 
 ## Features
 
@@ -55,11 +57,13 @@ Any static file server works. It's deployable to GitHub Pages as-is (`404.html` 
 | `octicons.js` | Octicons subset (MIT, © GitHub) |
 | `tartan.js` | Dev Tartan sett engine port |
 | `chrome.js` | Dark mode and snowfall |
-| `scene-effects.js` | Loose thread, catalog flash and printed photo |
+| `scene-effects.js` | Catalog flash and printed photo |
 | `icons.svg`, `favicon.svg` | Interface and brand icons |
-| `about.html`, `404.html` | How it works, and Santa's missing-page milk break |
+| `about.html`, `404.html` | "What the.." (how it started and how it works), and Santa's missing-page milk break |
 | `og-image.png` | 1200 × 630 social preview using the same textured SVG sweater renderer as the site |
 | `scripts/generate-social-card.mjs` | Regenerates the social preview with Node.js and Chrome/Chromium |
+| `media/gallery.svg` | Animated README preview of five gallery sweaters (transparent, seamless 15-second loop) |
+| `scripts/generate-readme-animation.mjs` | Regenerates `media/gallery.svg` with Node.js: `node scripts/generate-readme-animation.mjs` |
 
 To regenerate the social card, run `node scripts/generate-social-card.mjs`. It fetches the display font and uses an isolated headless Chrome profile. Set `CHROME_BIN` if Chrome is installed at a nonstandard path.
 

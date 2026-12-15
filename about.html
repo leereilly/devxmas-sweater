@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>About - Ugly Christmas Sweater - Developer Edition</title>
+  <title>What the.. - Ugly Christmas Sweater - Developer Edition</title>
   <meta name="description" content="How Ugly Christmas Sweater turns a GitHub username and contribution graph into a deterministic ugly Christmas sweater.">
   <meta name="theme-color" content="#f8f2e6">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -17,7 +17,7 @@
       <a href="./" class="brand"><img src="favicon.svg" alt="" width="38" height="38"><span>UGLY CHRISTMAS SWEATER<small>DEVELOPER EDITION</small></span></a>
       <nav class="header-nav" aria-label="Main navigation">
         <a href="./#gallery-section">Gallery</a>
-        <a href="about.html" aria-current="page">How it works</a>
+        <a href="about.html" aria-current="page">What the..</a>
         <a class="source-link" href="https://github.com/leereilly/ugly-christmas-sweater" aria-label="Source on GitHub" title="Source on GitHub"><svg class="icon" aria-hidden="true"><use href="icons.svg#github"/></svg></a>
       </nav>
       <div class="site-toggles">
@@ -31,12 +31,8 @@
   <main class="shell prose" id="main">
     <div class="page-hero">
       <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="icons.svg#star"/></svg> Behind the knit</p>
-      <h1>Bits to <em>stitches.</em></h1>
-      <p class="lede">Your username seeds its own design: a case-insensitive SHA-256 hash picks the colours and motifs, your contributions shape the knit, and <a href="https://leereilly.net/dev-tartan">Dev Tartan</a> supplies the sleeves.</p>
-      <p>Same username, palette and contribution snapshot, same sweater. Your signature knit, ready to wear again.</p>
+      <h1>What <em>the..</em></h1>
     </div>
-
-    <div class="demo-row" id="demo-row"></div>
 
     <h2>How it started</h2>
     <p>I got nerd-sniped by a chat message. A holiday spin on Dev Tartan was too good to leave in the chat.</p>
@@ -47,21 +43,27 @@
       </figcaption>
       <img class="origin-avatar" src="https://github.com/taylormileski.png?size=96" width="42" height="42" alt="">
       <blockquote>
-        <p><span class="origin-mention">@leereilly</span> what if we made an ugly xmas sweater version of your generator here for this month...</p>
+        <p><span class="origin-mention">@leereilly</span> what if we made an ugly xmas sweater version of your <a href="https://leereilly.net/dev-tartan">generator</a> here for this month...</p>
       </blockquote>
       <div class="reaction-group">
         <a class="origin-reaction" href="https://github.com/al-evans" aria-label="1 love reaction from al-evans" aria-describedby="reaction-person"><span aria-hidden="true">&#x1F497;</span> 1</a>
         <span class="reaction-person" id="reaction-person" role="tooltip"><img class="avatar" src="https://github.com/al-evans.png?size=64" alt="" width="32" height="32" loading="lazy"> @al-evans</span>
       </div>
     </figure>
+    <p>The <a href="https://github.com/leereilly/dev-tartan/pull/2#issuecomment-7568326760">first version wasn&rsquo;t great</a>, so we spun it off into its own repo.</p>
 
     <h2>How it works</h2>
+    <p>Your username is lowercased and hashed with SHA-256. The hash seeds a random number generator that picks the colours, motifs and band layout. Your public contributions are knit twice: once as a Fair Isle wave and once as a row of snowflakes. The sleeves use your <a href="https://leereilly.net/dev-tartan">Dev Tartan</a> sett. It&rsquo;s deterministic: same username, palette and contribution data, same sweater.</p>
+
+    <div class="demo-row" id="demo-row"></div>
 
     <ul>
-      <li><strong>Your name picks the pattern.</strong> SHA-256 turns your username into colours, Fair Isle bands and <a href="https://primer.style/octicons/">GitHub Octicon</a> motifs. Capitalization makes no difference.</li>
-      <li><strong>Your year shapes the knit.</strong> Your weeks are grouped into up to five snowflakes, oldest to newest. Busier stretches make larger snowflakes; quiet stretches with no contributions are left blank.</li>
-      <li><strong>Your tartan makes the sleeves.</strong> The sleeves keep the original <a href="https://leereilly.net/dev-tartan">Dev Tartan</a> colours even when you change the sweater palette. Try <code>macgregor</code> for a real clan tartan.</li>
+      <li><strong>Your name picks the pattern.</strong> SHA-256 turns your username into colours, Fair Isle chart bands and <a href="https://primer.style/octicons/">GitHub Octicon</a> motifs. Capitalization makes no difference.</li>
+      <li><strong>Your weeks make a wave.</strong> Each week of your year becomes one stitched column in a Fair Isle band. Busier weeks, taller peaks.</li>
+      <li><strong>Your year makes snowflakes.</strong> Your weeks are grouped into up to five snowflakes, oldest to newest. Busier stretches make larger snowflakes; stretches with no contributions are left blank.</li>
+      <li><strong>Your tartan makes the sleeves.</strong> The sleeves keep the original <a href="https://leereilly.net/dev-tartan">Dev Tartan</a> colours even when you change the sweater palette. Usernames that match a Scottish clan get that clan&rsquo;s real tartan.</li>
     </ul>
+    <p>The generator takes 128 bits of the hash, so each palette has 2<sup>128</sup> (about 3.4 &times; 10<sup>38</sup>) possible seeds. Not every seed produces a visibly different sweater, but the largest Fair Isle chart band alone has about a billion possible patterns. Multiply that by every other choice and you get far more sweaters than GitHub has accounts.</p>
     <p>Download your sweater as SVG or PNG, or grab a numbered knitting chart with a colour key. The chart is a colourwork reference, not a complete garment pattern.</p>
 
     <h2>How it's made</h2>
@@ -84,7 +86,7 @@
     (async function () {
       const FS = window.UglyChristmasSweater;
       const row = document.getElementById('demo-row');
-      const demos = [['octocat', 'classic'], ['macgregor', 'classic'], ['hubot', 'github'], ['grinch', 'ugly']];
+      const demos = [['octocat', 'classic'], ['taylormileski', 'classic'], ['hubot', 'github'], ['grinch', 'ugly']];
       for (const [name, pal] of demos) {
         const d = FS.deriveDesign(await FS.sha256(name), pal, null, name);
         const fig = document.createElement('figure');
